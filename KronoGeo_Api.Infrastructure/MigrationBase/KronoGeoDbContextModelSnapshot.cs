@@ -17,7 +17,7 @@ namespace KronoGeo_Api.Infrastructure.MigrationBase
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -164,6 +164,99 @@ namespace KronoGeo_Api.Infrastructure.MigrationBase
                     b.HasIndex("ApplicationUserId");
 
                     b.ToTable("LocalisationGroup", (string)null);
+                });
+
+            modelBuilder.Entity("KronoGeo_Api.Models.Meteo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<float?>("Apparent_temperature")
+                        .HasColumnType("real");
+
+                    b.Property<float?>("Dew_point_2m")
+                        .HasColumnType("real");
+
+                    b.Property<int>("LocalisationGroupId")
+                        .HasColumnType("integer");
+
+                    b.Property<float?>("Precipitation")
+                        .HasColumnType("real");
+
+                    b.Property<int?>("Relative_humidity_2m")
+                        .HasColumnType("integer");
+
+                    b.Property<float?>("Surface_pressure")
+                        .HasColumnType("real");
+
+                    b.Property<float?>("Temperature_2m")
+                        .HasColumnType("real");
+
+                    b.Property<DateTimeOffset>("TimeOffset")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("Weather_code")
+                        .HasColumnType("integer");
+
+                    b.Property<float?>("Wind_speed_10m")
+                        .HasColumnType("real");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LocalisationGroupId")
+                        .IsUnique();
+
+                    b.ToTable("Meteo", (string)null);
+                });
+
+            modelBuilder.Entity("KronoGeo_Api.Models.MeteoUnit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Apparent_temperature")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Dew_point_2m")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("MeteoId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Precipitation")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Relative_humidity_2m")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Surface_pressure")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Temperature_2m")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Wind_speed_10m")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MeteoId")
+                        .IsUnique();
+
+                    b.ToTable("MeteoUnit", (string)null);
                 });
 
             modelBuilder.Entity("KronoGeo_Api.Models.RouteTelemetry", b =>
@@ -386,6 +479,28 @@ namespace KronoGeo_Api.Infrastructure.MigrationBase
                     b.Navigation("ApplicationUser");
                 });
 
+            modelBuilder.Entity("KronoGeo_Api.Models.Meteo", b =>
+                {
+                    b.HasOne("KronoGeo_Api.Models.LocalisationGroup", "LocalisationGroup")
+                        .WithOne("Meteo")
+                        .HasForeignKey("KronoGeo_Api.Models.Meteo", "LocalisationGroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("LocalisationGroup");
+                });
+
+            modelBuilder.Entity("KronoGeo_Api.Models.MeteoUnit", b =>
+                {
+                    b.HasOne("KronoGeo_Api.Models.Meteo", "Meteo")
+                        .WithOne("MeteoUnit")
+                        .HasForeignKey("KronoGeo_Api.Models.MeteoUnit", "MeteoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Meteo");
+                });
+
             modelBuilder.Entity("KronoGeo_Api.Models.RouteTelemetry", b =>
                 {
                     b.HasOne("KronoGeo_Api.Models.LocalisationGroup", "LocalisationGroup")
@@ -457,7 +572,15 @@ namespace KronoGeo_Api.Infrastructure.MigrationBase
                 {
                     b.Navigation("Localisations");
 
+                    b.Navigation("Meteo");
+
                     b.Navigation("RouteTelemetry");
+                });
+
+            modelBuilder.Entity("KronoGeo_Api.Models.Meteo", b =>
+                {
+                    b.Navigation("MeteoUnit")
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }
