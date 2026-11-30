@@ -27,6 +27,8 @@ namespace KronoGeo_Api.Infrastructure.Database
         public DbSet<LocalisationPhoto> LocalisationPhotos { get; set; }
         public DbSet<LocalisationGroup> LocalisationGroups { get; set; }
         public DbSet<RouteTelemetry> RouteTelemetries { get; set; }
+        public DbSet<Meteo> Meteos { get; set; }
+        public DbSet<MeteoUnit> MeteoUnits { get; set; }
         #endregion
 
         #region protected overrides
@@ -43,6 +45,8 @@ namespace KronoGeo_Api.Infrastructure.Database
             builder.ApplyConfiguration(new LocalisationGroupEntityTypeConfiguration());
             builder.ApplyConfiguration(new RouteTelemetryEntityTypeConfiguration());
             builder.ApplyConfiguration(new LocalisationPhotoEntityTypeConfiguration());
+            builder.ApplyConfiguration(new MeteoEntityTypeConfiguration());
+            builder.ApplyConfiguration(new MeteoUnitEntityTypeConfiguration());
         }
         #endregion
     }

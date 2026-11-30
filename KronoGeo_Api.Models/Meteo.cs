@@ -46,5 +46,8 @@ namespace KronoGeo_Api.Models
         public int LocalisationGroupId { get; set; }
         public LocalisationGroup LocalisationGroup { get; set; } = null!;
 
+        // -- Meteo Unit cardinalité 1-1
+        public MeteoUnit MeteoUnit { get; set; } = null!;
+
     }
 }
