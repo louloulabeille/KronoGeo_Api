@@ -5,6 +5,8 @@ using Android.OS;
 using KronoGeo_Maui.Platforms.Android.Applicatif.Geolocalisation;
 using Android.Provider;
 using Xamarin.Google.Crypto.Tink.Signature;
+using Android.Util;
+using Android.App;
 #endif
 
 using CommunityToolkit.Maui.Alerts;
@@ -33,10 +35,6 @@ using KronoGeo_Api.Models.Model.Maui;
 using Application = Microsoft.Maui.Controls.Application;
 using KronoGeo_Api.Models.Infrastructure.Http.ApiExterne.Model.Api.Meteo;
 
-#if ANDROID
-using Android.Util;
-using Android.App;
-#endif
 namespace KronoGeo_Maui.ModelViews
 {
     enum MapTypeEnum
