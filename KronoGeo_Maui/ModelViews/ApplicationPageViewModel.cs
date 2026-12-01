@@ -956,9 +956,6 @@ namespace KronoGeo_Maui.ModelViews
             IsMessageError = false;
             _meteo = null;
 
-            // -- enregistrement ok
-            //_localisations.Clear();
-            await _dbSqlite.Clear(); // -- supprime toutes les données de la base de données
             // -- initalisation de la map au niveau de Polyne
             WeakReferenceMessenger.Default.Send(new PolyneMapMessage(null));
             // -- initialisation des pins sur la map
@@ -966,6 +963,9 @@ namespace KronoGeo_Maui.ModelViews
             // -- reinitalise la telemetrie
             //_routeTelemetry = _serviceTelemetry.CalculateTelemetry(_localisations);
             SheetViewModel.GetRouteTeletry(new()); // -- passage de la RouteTelemetry vers le BottomSheet
+            // -- enregistrement ok
+            //_localisations.Clear();
+            await _dbSqlite.Clear(); // -- supprime toutes les données de la base de données
         }
 
         /// <summary>

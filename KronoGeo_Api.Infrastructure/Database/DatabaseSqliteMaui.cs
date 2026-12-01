@@ -98,8 +98,9 @@ namespace KronoGeo_Api.Infrastructure.Database
             await InitAsync();
             await _db!.DeleteAllAsync<LocalisationMaui>();
             await _db!.DeleteAllAsync<RouteTelemetryMaui>();
-            await _db!.DeleteAllAsync<Meteo>();
-            await _db!.DeleteAllAsync<MeteoUnit>();
+            await _db!.DeleteAllAsync<MeteoMaui>();
+            await _db!.DeleteAllAsync<MeteoUnitMaui>();
+
         }
 
         /// <summary>
