@@ -1,4 +1,5 @@
 ﻿using KronoGeo_Api.Models.Infrastructure.Http.ApiExterne.Model.Api.Meteo;
+using KronoGeo_Api.Models.Model.DTO;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -49,5 +50,21 @@ namespace KronoGeo_Api.Models
         // -- Meteo Unit cardinalité 1-1
         public MeteoUnit MeteoUnit { get; set; } = null!;
 
+        public MeteoDTO ToMeteoDTO ()
+        {
+            return new MeteoDTO()
+            {
+                TimeOffset = this.TimeOffset,
+                Temperature_2m = this.Temperature_2m,
+                Relative_humidity_2m = this.Relative_humidity_2m,
+                Dew_point_2m = this.Dew_point_2m,
+                Apparent_temperature = this.Apparent_temperature,
+                Wind_speed_10m = this.Wind_speed_10m,
+                Precipitation = this.Precipitation,
+                Surface_pressure = this.Surface_pressure,
+                Weather_code = this.Weather_code,
+                MeteoUnit = this.MeteoUnit.ToMeteoUnitDTO()
+            };
+        }
     }
 }

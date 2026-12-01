@@ -19,6 +19,9 @@ namespace KronoGeo_Api.Infrastructure.Database.TypeConfiguration
             builder.Property(m => m.TimeOffset)
                 .HasColumnType("timestamp with time zone");
 
+            builder.Navigation(m => m.MeteoUnit)
+                .AutoInclude(); // -- pour inclure automatiquement les unités de mesure dans la requête
+
             builder.HasOne(m => m.LocalisationGroup)
                 .WithOne(m => m.Meteo)
                 .HasForeignKey<Meteo>(m => m.LocalisationGroupId)
