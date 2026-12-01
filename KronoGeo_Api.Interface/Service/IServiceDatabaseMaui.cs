@@ -1,4 +1,5 @@
 ﻿using KronoGeo_Api.Models;
+using KronoGeo_Api.Models.Infrastructure.Http.ApiExterne.Model.Api.Meteo;
 using KronoGeo_Api.Models.Model.DTO;
 using KronoGeo_Api.Models.Model.Maui;
 using System;
@@ -28,5 +29,9 @@ namespace KronoGeo_Api.Interface.Service
         public Task ClearGroupsTraceAsync();
         public Task<int> SaveAsync(LocalisationGroupDTO p);
 
+        // -- Table MeteoMaui
+        public Task<int> SaveAsync( ResponseApiWeather weather);
+        public Task<List<MeteoMaui>> GetMeteoAsync();
+        public Task<MeteoUnitMaui> GetMeteoUnitAsync();
     }
 }
