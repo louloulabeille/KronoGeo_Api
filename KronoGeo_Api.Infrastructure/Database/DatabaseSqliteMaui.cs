@@ -303,6 +303,26 @@ namespace KronoGeo_Api.Infrastructure.Database
 
             return x;
         }
+
+        /// <summary>
+        /// Retourne la liste des MeteoMaui
+        /// </summary>
+        /// <returns></returns>
+        public async Task<List<MeteoMaui>> GetMeteoAsync()
+        {
+            await InitAsync();
+            return await _db!.Table<MeteoMaui>().ToListAsync();
+        }
+
+        /// <summary>
+        /// Retourne les unités de mesure 
+        /// </summary>
+        /// <returns></returns>
+        public async Task<List<MeteoUnitMaui>> GetMeteoUnitAsync()
+        {
+            await InitAsync();
+            return await _db!.Table<MeteoUnitMaui>().ToListAsync();
+        }
         #endregion
 
 
