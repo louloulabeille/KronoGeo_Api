@@ -23,7 +23,7 @@ namespace KronoGeo_Api.Models.Model.Maui
         {
             return new MeteoUnit
             {
-                Id = this.Id,
+                //Id = this.Id,
                 Temperature_2m = this.Temperature_2m,
                 Relative_humidity_2m = this.Relative_humidity_2m,
                 Dew_point_2m = this.Dew_point_2m,

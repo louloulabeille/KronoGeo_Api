@@ -23,7 +23,7 @@ namespace KronoGeo_Api.Models.Model.DTO
         {
             return new Meteo()
             {
-                TimeOffset = this.TimeOffset,
+                TimeOffset = this.TimeOffset.ToUniversalTime(),
                 Temperature_2m = this.Temperature_2m,
                 Relative_humidity_2m = this.Relative_humidity_2m,
                 Dew_point_2m = this.Dew_point_2m,

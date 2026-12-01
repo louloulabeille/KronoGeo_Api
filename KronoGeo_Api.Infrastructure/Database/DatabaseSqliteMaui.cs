@@ -318,10 +318,10 @@ namespace KronoGeo_Api.Infrastructure.Database
         /// Retourne les unités de mesure 
         /// </summary>
         /// <returns></returns>
-        public async Task<List<MeteoUnitMaui>> GetMeteoUnitAsync()
+        public async Task<MeteoUnitMaui> GetMeteoUnitAsync()
         {
             await InitAsync();
-            return await _db!.Table<MeteoUnitMaui>().ToListAsync();
+            return await _db!.Table<MeteoUnitMaui>().FirstAsync();
         }
         #endregion
 
@@ -336,6 +336,7 @@ namespace KronoGeo_Api.Infrastructure.Database
         /// <returns></returns>
         private static T? At<T>(List<T?>? list, int i) where T : struct
             => list is not null && i < list.Count ? list[i] : null;
+
         #endregion
     }
 }

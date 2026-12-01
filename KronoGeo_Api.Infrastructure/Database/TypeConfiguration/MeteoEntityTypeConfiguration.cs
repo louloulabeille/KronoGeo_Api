@@ -22,7 +22,7 @@ namespace KronoGeo_Api.Infrastructure.Database.TypeConfiguration
             builder.HasOne(m => m.LocalisationGroup)
                 .WithOne(m => m.Meteo)
                 .HasForeignKey<Meteo>(m => m.LocalisationGroupId)
-                .OnDelete(DeleteBehavior.Cascade);  // -- supression ern cascade 
+                .OnDelete(DeleteBehavior.Cascade);  // -- supression en cascade 
         }
     }
 }
