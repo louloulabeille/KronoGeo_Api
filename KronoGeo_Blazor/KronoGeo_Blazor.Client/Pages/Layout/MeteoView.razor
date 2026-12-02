@@ -1,0 +1,48 @@
+﻿@inherits MeteoViewBase
+
+@if (Meteo is null)
+{
+    <Loader>Chargement des données météo...</Loader>
+}
+else
+{
+    <!--<div class="container">-->
+        <table class="table table-primary table-striped">
+            <tbody>
+                <tr>
+                    <th scope="row">Météo</th>
+                    <td>@Weather_code</td>
+                </tr>
+                <tr>
+                    <th scope="row">Temp. ressentie</th>
+                    <td>@Apparent_temperature</td>
+                </tr>
+                <tr>
+                    <th scope="row">Temp. à 2 mètres</th>
+                    <td>@Temperature_2m</td>
+                </tr>
+                <tr>
+                    <th scope="row">Pression</th>
+                    <td>@Surface_pressure</td>
+                </tr>
+                <tr>
+                    <th scope="row">Humidité</th>
+                    <td>@Relative_humidity_2m</td>
+                </tr>
+                <tr>
+                    <th scope="row">Point de rosée</th>
+                    <td>@Dew_point_2m</td>
+                </tr>
+                <tr>
+                    <th scope="row">Vitesse du vent</th>
+                    <td>@Wind_speed_10m</td>
+                </tr>
+                <tr>
+                    <th scope="row">Précipitations</th>
+                    <td>@Precipitation</td>
+                </tr>
+            </tbody>
+        </table>
+    <!--</div>-->
+}
+
