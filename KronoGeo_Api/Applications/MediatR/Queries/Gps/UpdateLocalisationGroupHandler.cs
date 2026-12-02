@@ -21,7 +21,8 @@ namespace KronoGeo_Api.Applications.MediatR.Queries.Gps
                 Date = request.localisationGroup.Date,
                 ApplicationUserId = request.localisationGroup.ApplicationUserId,
                 RouteTelemetry = request.localisationGroup.RouteTelemetry?.Get(),
-                Localisations = request.localisationGroup.Localisations?.Select( l => l.Get()).ToList()
+                Localisations = request.localisationGroup.Localisations?.Select( l => l.Get()).ToList(),
+                Meteo = request.localisationGroup.Meteo?.ToMeteo()
             };
 
             if (localisationgroup is not null && _unitOfWork is not null)
