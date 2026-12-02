@@ -1,5 +1,6 @@
 ﻿using KronoGeo_Api.Interface.Service;
 using KronoGeo_Api.Models;
+using KronoGeo_Api.Models.Infrastructure.Http.ApiExterne.Model.Api.Meteo;
 using KronoGeo_Api.Models.Infrastructure.Options;
 using KronoGeo_Api.Models.Model.DTO;
 using KronoGeo_Api.Models.Model.Maui;
@@ -15,11 +16,15 @@ namespace KronoGeo_Api.Infrastructure.Database
     /// <summary>
     /// class Database pour l'enregistrement au niveau de Maui
     /// </summary>
-    public class DatabaseSqliteMaui (IOptions<SqliteOptions> options) : IServiceDatabaseMaui
+    public class DatabaseSqliteMaui(IOptions<SqliteOptions> options) : IServiceDatabaseMaui
     {
 
         #region private readonly properties
         private readonly IOptions<SqliteOptions> _option = options;
+        /// <summary>
+        /// Sert à filtrer l'accéssibilité de la ressource
+        /// ici 1 est un seul 
+        /// </summary>
         private readonly SemaphoreSlim _initLock = new(1, 1);
         private bool _initialized = false;
         #endregion
@@ -41,19 +46,23 @@ namespace KronoGeo_Api.Infrastructure.Database
             }
 
             if (_initialized) return;
+            // -- met en place du Semaphore pour éviter de faire une lecture de la base lors de
+            // -- de son initialisation
             await _initLock.WaitAsync();
 
             try
             {   // -- passage au moins une fois en initialize au démmarage de l'application
-                // -- en cas que le model soit modifié marche si le model ajout de colonne
-                // -- ou création de la table si inexistant
+                // -- si les models ont été modifiés
+                // -- ou lors de la  création de la table si inexistant
                 await _db.CreateTableAsync<LocalisationMaui>();
                 await _db.CreateTableAsync<RouteTelemetryMaui>();
                 await _db.CreateTableAsync<LocalisationTraceMaui>();
                 await _db.CreateTableAsync<LocalisationGroupTraceMaui>();
+                await _db.CreateTableAsync<MeteoMaui>();
+                await _db.CreateTableAsync<MeteoUnitMaui>();
                 _initialized = true;
             }
-            finally { _initLock.Release(); }
+            finally { _initLock.Release(); } // -- libération du sémaphore
         }
 
         #endregion
@@ -81,6 +90,7 @@ namespace KronoGeo_Api.Infrastructure.Database
 
         /// <summary>
         /// Reset la table des datas de localisation
+        /// & de la météo et météo unit
         /// </summary>
         /// <returns></returns>
         public async Task Clear()
@@ -88,6 +98,9 @@ namespace KronoGeo_Api.Infrastructure.Database
             await InitAsync();
             await _db!.DeleteAllAsync<LocalisationMaui>();
             await _db!.DeleteAllAsync<RouteTelemetryMaui>();
+            await _db!.DeleteAllAsync<MeteoMaui>();
+            await _db!.DeleteAllAsync<MeteoUnitMaui>();
+
         }
 
         /// <summary>
@@ -148,11 +161,11 @@ namespace KronoGeo_Api.Infrastructure.Database
         /// <param name="p"></param>
         /// <returns></returns>
         public async Task<int> SaveTelemetryAsync(RouteTelemetryMaui p)
-        { 
+        {
             await InitAsync();
             // -- supprime tous les enregistrements
             await _db!.DeleteAllAsync<RouteTelemetryMaui>();
-            return await _db!.InsertAsync(p); 
+            return await _db!.InsertAsync(p);
         }
 
         /// <summary>
@@ -244,6 +257,87 @@ namespace KronoGeo_Api.Infrastructure.Database
 
             return i;
         }
+        #endregion
+
+        #region Meteo & Meteo Unit
+        /// <summary>
+        /// Enregistrement directement 
+        /// </summary>
+        /// <param name="weather"></param>
+        /// <returns></returns>
+        public async Task<int> SaveAsync(ResponseApiWeather weather)
+        {
+            await InitAsync();
+            int x = 0;
+
+            // -- enregistrement de meteo unit
+            if (weather.Hourly_units is not null) 
+                x = await _db!.InsertAsync(new MeteoUnitMaui()
+                {
+                    Temperature_2m = weather.Hourly_units?.Temperature_2m ?? "°C",
+                    Relative_humidity_2m = weather.Hourly_units?.Relative_humidity_2m ?? "%",
+                    Dew_point_2m = weather.Hourly_units?.Dew_point_2m ?? "°C",
+                    Apparent_temperature = weather.Hourly_units?.Apparent_temperature ?? "°C",
+                    Wind_speed_10m = weather.Hourly_units?.Wind_speed_10m ?? "km/h",
+                    Precipitation = weather.Hourly_units?.Precipitation ?? "mm",
+                    Surface_pressure = weather.Hourly_units?.Surface_pressure ?? "hPa"
+                });
+
+            if (weather.Hourly is not null)
+            {
+                for( int i = 0; i < 24; i++)
+                {
+                    await _db!.InsertAsync(new MeteoMaui()
+                    {
+                        Time = At(weather.Hourly?.Time, i),
+                        Temperature_2m = At(weather.Hourly?.Temperature_2m,i),
+                        Relative_humidity_2m = At(weather.Hourly?.Relative_humidity_2m,i),
+                        Dew_point_2m = At( weather.Hourly?.Dew_point_2m,i),
+                        Apparent_temperature = At(weather.Hourly?.Apparent_temperature,i),
+                        Wind_speed_10m = At(weather.Hourly?.Wind_speed_10m,i),
+                        Precipitation = At(weather.Hourly?.Precipitation,i),
+                        Surface_pressure = At(weather.Hourly?.Surface_pressure,i),
+                        Weather_code = At(weather.Hourly?.Weather_code,i)
+                    });
+                }
+            }
+
+            return x;
+        }
+
+        /// <summary>
+        /// Retourne la liste des MeteoMaui
+        /// </summary>
+        /// <returns></returns>
+        public async Task<List<MeteoMaui>> GetMeteoAsync()
+        {
+            await InitAsync();
+            return await _db!.Table<MeteoMaui>().ToListAsync();
+        }
+
+        /// <summary>
+        /// Retourne les unités de mesure 
+        /// </summary>
+        /// <returns></returns>
+        public async Task<MeteoUnitMaui> GetMeteoUnitAsync()
+        {
+            await InitAsync();
+            return await _db!.Table<MeteoUnitMaui>().FirstAsync();
+        }
+        #endregion
+
+
+        #region pivate static method
+        /// <summary>
+        /// Gestion de l'avertissement CS8602 Déréfenrencement d'une éventuelle référence null
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="list"></param>
+        /// <param name="i"></param>
+        /// <returns></returns>
+        private static T? At<T>(List<T?>? list, int i) where T : struct
+            => list is not null && i < list.Count ? list[i] : null;
+
         #endregion
     }
 }

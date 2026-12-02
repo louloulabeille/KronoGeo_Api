@@ -1,5 +1,6 @@
 ﻿using KronoGeo_Api.Interface.Service;
 using KronoGeo_Api.Models;
+using KronoGeo_Api.Models.Infrastructure.Http.ApiExterne.Model.Api.Meteo;
 using KronoGeo_Api.Models.Model.DTO;
 using KronoGeo_Blazor.Client.Infrastructure.Service;
 using Mapsui.UI.Blazor;
@@ -77,7 +78,12 @@ namespace KronoGeo_Blazor.Client.Pages
         /// <summary>
         /// nombre de boutons numériques visibles pour la pagination
         /// </summary>
-        protected int VisibleNumericButtonCount { get; set; } = 3; 
+        protected int VisibleNumericButtonCount { get; set; } = 3;
+        /// <summary>
+        /// Affichage de la partie météo
+        /// </summary>
+        protected bool IsLoadedMeteo { get; set; } = false; 
+        protected string MeteoIcon => SelectedIconMeteo(IsLoadedMeteo);
         #endregion
 
         #region private properties
@@ -173,6 +179,7 @@ namespace KronoGeo_Blazor.Client.Pages
                 // -- initialisation du select localisationgroup 
                 SelectedGroup = null;
                 IsMapOpen = true;
+                IsLoadedMeteo = false; // -- non affichage de la météo par défaut
 
                 if (_serviceHttp is null)
                 {
@@ -202,6 +209,7 @@ namespace KronoGeo_Blazor.Client.Pages
                 // -- programmer la récupération des localisations recharger du serveur
                 // pour éviter les problèmes de mémoire si l'utilisateur a beaucoup de localisations
                 _mapState?.OpenMapwithLocalisations(group.Localisations);
+                SelectedGroup = group;
 
             }
             catch
@@ -261,7 +269,9 @@ namespace KronoGeo_Blazor.Client.Pages
                             TotalLocalisations = SelectedGroup.RouteTelemetry.TotalLocalisations,
                             TotalTime = SelectedGroup.RouteTelemetry.TotalTime,
                             TotalTimePaused = SelectedGroup.RouteTelemetry.TotalTimePaused
-                        }
+                        },
+                    Meteo = SelectedGroup.Meteo is null ? null :
+                        SelectedGroup.Meteo.ToMeteoDTO()
                 };
 
                 
@@ -377,6 +387,23 @@ namespace KronoGeo_Blazor.Client.Pages
             }
         }
 
+        /// <summary>
+        /// Permet la visualisation de la météo
+        /// </summary>
+        protected void LoadMeteoView()
+        {
+            if (SelectedGroup is not null && SelectedGroup.Meteo is not null && !IsLoadedMeteo )
+            {
+                IsLoadedMeteo = true;
+                StateHasChanged();
+            }
+            else if(SelectedGroup is not null && SelectedGroup.Meteo is not null && IsLoadedMeteo)
+            {
+                IsLoadedMeteo = false;
+                StateHasChanged();  
+            }   
+        }
+
         #endregion
 
         #region private method 
@@ -409,7 +436,8 @@ namespace KronoGeo_Blazor.Client.Pages
                             Date = lg.Date,
                             Name = lg.Name,
                             RouteTelemetry = lg.RouteTelemetry?.Get() ?? null,
-                            Localisations = lg.Localisations?.Select(l => l.Get()).ToList()
+                            Localisations = lg.Localisations?.Select(l => l.Get()).ToList(),
+                            Meteo = lg.Meteo?.ToMeteo() ?? null
                         }).ToList();
                 }
             }
@@ -422,6 +450,54 @@ namespace KronoGeo_Blazor.Client.Pages
             
         }
 
+        /// <summary>
+        /// Affichage de icone météo selon le code météo
+        /// A revoir pas le temps aujourd'hui
+        /// </summary>
+        /// <param name="isLoadedMeteo"></param>
+        /// <returns></returns>
+        private string SelectedIconMeteo(bool isLoadedMeteo)
+        {
+            string result = string.Empty;
+
+            if (SelectedGroup is null || SelectedGroup.Meteo is null) return result;
+
+            if (!isLoadedMeteo) return result = "<i class=\"bi bi-globe-americas\"></i>";
+            
+            result =  SelectedGroup.Meteo.Weather_code switch
+            {
+                (WeatherCode)0 => "wi-day-sunny",
+                (WeatherCode)1 => "wi-day-sunny-overcast",
+                (WeatherCode)2 => "wi-day-cloudy",
+                (WeatherCode)3 => "wi-cloudy",
+                (WeatherCode)45 => "wi-fog",
+                (WeatherCode)48 => "wi-fog",
+                (WeatherCode)51 => "wi-sprinkle",
+                (WeatherCode)53 => "wi-sprinkle",
+                (WeatherCode)55 => "wi-sprinkle",
+                (WeatherCode)56 => "wi-rain-mix",
+                (WeatherCode)57 => "wi-rain-mix",
+                (WeatherCode)61 => "wi-rain",
+                (WeatherCode)63 => "wi-rain",
+                (WeatherCode)65 => "wi-rain",
+                (WeatherCode)66 => "wi-rain-mix",
+                (WeatherCode)67 => "wi-rain-mix",
+                (WeatherCode)71 => "wi-snow",
+                (WeatherCode)73 => "wi-snow",
+                (WeatherCode)75 => "wi-snow-wind",
+                (WeatherCode)77 => "wi-snowflake-cold",
+                (WeatherCode)80 => "wi-showers",
+                (WeatherCode)81 => "wi-showers",
+                (WeatherCode)82 => "wi-showers",
+                (WeatherCode)85 => "wi-snow-wind",
+                (WeatherCode)86 => "wi-snow-wind",
+                (WeatherCode)95 => "wi-thunderstorm",
+                (WeatherCode)96 => "wi-thunderstorm",
+                _ => string.Empty,
+            };
+
+            return result;
+        }
         #endregion
 
     }

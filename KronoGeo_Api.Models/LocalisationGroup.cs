@@ -17,5 +17,8 @@ namespace KronoGeo_Api.Models
 
         //public int? RouteTelemetryId { get; set; } 
         public RouteTelemetry? RouteTelemetry { get; set; }
+
+        // -- météo cardianalité 0-1
+        public Meteo? Meteo { get; set; }
     }
 }

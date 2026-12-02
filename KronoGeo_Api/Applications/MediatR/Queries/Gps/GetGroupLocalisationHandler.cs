@@ -34,7 +34,8 @@ namespace KronoGeo_Api.Applications.MediatR.Queries.Gps
                     // -- on ne retourne pas les localisations pour ne pas surcharger la réponse, on ne retourne que le group
                     Localisations = [],//_unitOfWork.Repository<Localisation>().Where(l => l.LocalisationGroupId == s.Id).Select(l => l.GetDTO()).ToList(),
                     
-                    RouteTelemetry = _unitOfWork.Repository<RouteTelemetry>().Where(r => r.LocalisationGroupId == s.Id).Select(r => r.GetDTO()).FirstOrDefault()
+                    RouteTelemetry = _unitOfWork.Repository<RouteTelemetry>().Where(r => r.LocalisationGroupId == s.Id).Select(r => r.GetDTO()).FirstOrDefault(),
+                    Meteo = _unitOfWork.Repository<Meteo>().Where(m => m.LocalisationGroupId == s.Id).Select(m => m.ToMeteoDTO()).FirstOrDefault()
                 }).ToList();
 
             if ( result is not null && result?.Count > 0)

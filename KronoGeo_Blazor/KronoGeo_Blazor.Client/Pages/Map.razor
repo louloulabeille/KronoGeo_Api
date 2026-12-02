@@ -47,8 +47,23 @@
                                     </button>
                                 </h2>
                                 <div id="@collapseId" class="accordion-collapse collapse" aria-labelledby="@headingId" data-bs-parent="#accordionGroupLocation">
-                                    <div class="accordion-body"> 
-                                        <RouteTelemetryView Telemetry="@item.RouteTelemetry"></RouteTelemetryView>
+                                    <div class="accordion-body">
+                                        <div class="btn-group">
+                                            @if (item.Meteo is not null)
+                                            {
+                                                <button type="button" class="btn btn-outline-secondary" @onclick="LoadMeteoView">
+                                                    <i style="width:16px; height:16px" class="@MeteoIcon"></i>
+                                                </button>
+                                            }
+                                        </div>
+                                        @if (IsLoadedMeteo)
+                                        {
+                                            <MeteoView Meteo="@item.Meteo"></MeteoView>
+                                        }
+                                        else
+                                        {
+                                            <RouteTelemetryView Telemetry="@item.RouteTelemetry"></RouteTelemetryView>
+                                        }
                                         <div class="btn-group" role="group" aria-label="Fonctions Localisation group">
                                             <button @onclick="() => EditLocalisation(item)" type="button" class="btn btn-outline-secondary">
                                                 <i style="width:16px; height:16px" class="bi bi-pencil"></i>

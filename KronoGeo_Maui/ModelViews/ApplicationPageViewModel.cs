@@ -5,6 +5,8 @@ using Android.OS;
 using KronoGeo_Maui.Platforms.Android.Applicatif.Geolocalisation;
 using Android.Provider;
 using Xamarin.Google.Crypto.Tink.Signature;
+using Android.Util;
+using Android.App;
 #endif
 
 using CommunityToolkit.Maui.Alerts;
@@ -31,11 +33,8 @@ using KronoGeo_Api.Models.ModelEventArgs;
 using KronoGeo_Maui.Applications.Factory.Geolocalisation;
 using KronoGeo_Api.Models.Model.Maui;
 using Application = Microsoft.Maui.Controls.Application;
+using KronoGeo_Api.Models.Infrastructure.Http.ApiExterne.Model.Api.Meteo;
 
-#if ANDROID
-using Android.Util;
-using Android.App;
-#endif
 namespace KronoGeo_Maui.ModelViews
 {
     enum MapTypeEnum
@@ -62,6 +61,7 @@ namespace KronoGeo_Maui.ModelViews
         private readonly IServiceProvider _serviceProvider;
         private readonly IServicePermissions _servicePermissions;
         private readonly IServiceDatabaseMaui _dbSqlite;
+        private readonly IServiceApiMeteo _serviceMeteo;
         
 #if ANDROID
         private readonly IServiceSaveParametrage? _parametrage;
@@ -80,6 +80,7 @@ namespace KronoGeo_Maui.ModelViews
         /// true si il y a des enregistrements lors du chargement de l'application
         /// </summary>
         private bool _isLoaded = false;
+        private Meteo? _meteo { get; set; } = default;
         #endregion
 
         #region public properties
@@ -132,7 +133,7 @@ namespace KronoGeo_Maui.ModelViews
             , ApplicationBottomSheetViewModel sheetViewModel
             , IServiceProvider serviceProvider , IServicePermissions servicePermissions
             , IServiceBattery? serviceBattery, IServiceSaveParametrage? parametrage
-            , IServiceDatabaseMaui sqliteMaui)
+            , IServiceDatabaseMaui sqliteMaui, IServiceApiMeteo serviceMeteo)
         {
             // -- pour affichage des différentes pages du carousel
             /*MesPages = [];
@@ -150,6 +151,7 @@ namespace KronoGeo_Maui.ModelViews
             _serviceProvider = serviceProvider; //-- service pour l'injection de dépendance
             _servicePermissions = servicePermissions;
             _dbSqlite = sqliteMaui;
+            _serviceMeteo = serviceMeteo;
 
 #if !ANDROID
             _serviceGeo.LocationChanged += async(sender, e) => await OnLocalication_Changed(sender, e);
@@ -248,6 +250,9 @@ namespace KronoGeo_Maui.ModelViews
                         _routeTelemetry = await _dbSqlite.GetTelemetryAsync();
                         // -- passage de la RouteTelemetry vers le BottomSheet
                         SheetViewModel.GetRouteTeletry(_routeTelemetry);
+
+                        // -- mise à jour de la météo
+                        await GetMeteoAsync();
 
                         // -- supprimer en mémoire les photos
                         SheetViewModel.ClearAllPhotos();
@@ -765,6 +770,7 @@ namespace KronoGeo_Maui.ModelViews
                     
                     Localisations = localisationsMaui.Select(l => l.ToLocalisation().Get()).ToList(),
                     RouteTelemetry = _routeTelemetry.ToLocalisation().Get(),
+                    Meteo = _meteo
                 };
                 // -- affichage du popup d'attente
                 _dialogService.ShowPopup(popupAttente);
@@ -948,10 +954,8 @@ namespace KronoGeo_Maui.ModelViews
             SheetViewModel.DeleteAllPhotos();
             Message = string.Empty;
             IsMessageError = false;
+            _meteo = null;
 
-            // -- enregistrement ok
-            //_localisations.Clear();
-            await _dbSqlite.Clear(); // -- supprime toutes les données de la base de données
             // -- initalisation de la map au niveau de Polyne
             WeakReferenceMessenger.Default.Send(new PolyneMapMessage(null));
             // -- initialisation des pins sur la map
@@ -959,6 +963,9 @@ namespace KronoGeo_Maui.ModelViews
             // -- reinitalise la telemetrie
             //_routeTelemetry = _serviceTelemetry.CalculateTelemetry(_localisations);
             SheetViewModel.GetRouteTeletry(new()); // -- passage de la RouteTelemetry vers le BottomSheet
+            // -- enregistrement ok
+            //_localisations.Clear();
+            await _dbSqlite.Clear(); // -- supprime toutes les données de la base de données
         }
 
         /// <summary>
@@ -982,6 +989,18 @@ namespace KronoGeo_Maui.ModelViews
 #if ANDROID
             Log.Debug("GeoAndroidService", $"Accuracy :{localisation.Accuracy} - Longitude : {localisation.Longitude} - Latitude : {localisation.Latitude}" );
 #endif
+            // -- remonter des datas météo après la remonter de la première localisation
+            if ( _meteo is null )
+            {
+                var result = await _serviceMeteo.SendAsync(location.Latitude, location.Longitude);
+                if (result is not null)
+                {
+                    await _dbSqlite.SaveAsync(result); // -- sauvegarde de la météo dans la base de données locale)
+                    await GetMeteoAsync();
+                }
+            }
+                
+
             // -- si des doublons au niveau de eventchange Google lors de la mise a jour de la position, donc on ne garde que les nouvelles positions
             //if ( !_localisations.Exists(l=> l.Longitude == localisation.Longitude && l.Latitude == localisation.Latitude) )
             if (!await _dbSqlite.Exists(localisation))
@@ -1042,6 +1061,35 @@ namespace KronoGeo_Maui.ModelViews
             }
         }
 
+        /// <summary>
+        /// Recherche la météo selon l'heure dans les prévisions de la journée
+        /// </summary>
+        /// <returns></returns>
+        private async Task GetMeteoAsync()
+        {
+            var dateTime = _routeTelemetry.DateTimeBegin;
+            var time = dateTime.Hour;
+            var meteos = await _dbSqlite.GetMeteoAsync();
+
+            var meteo = meteos?.FirstOrDefault(m => m.Time is not null && m.Time.Value.Hour == time);
+            var unit = await _dbSqlite.GetMeteoUnitAsync();
+            if (meteo is not null && unit is not null)
+            {
+                _meteo = new Meteo()
+                {
+                    TimeOffset = dateTime,
+                    Temperature_2m = meteo.Temperature_2m,
+                    Relative_humidity_2m = meteo.Relative_humidity_2m,
+                    Dew_point_2m = meteo.Dew_point_2m,
+                    Apparent_temperature = meteo.Apparent_temperature,
+                    Wind_speed_10m = meteo.Wind_speed_10m,
+                    Precipitation = meteo.Precipitation,
+                    Surface_pressure = meteo.Surface_pressure,
+                    Weather_code = meteo.Weather_code,
+                    MeteoUnit = unit.ToMeteoUnit()
+                };
+            }
+        }
         #endregion
 
         #region public method eventHandler

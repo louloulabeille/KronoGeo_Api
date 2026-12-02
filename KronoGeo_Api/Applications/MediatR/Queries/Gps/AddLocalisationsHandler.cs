@@ -6,6 +6,7 @@ using KronoGeo_Api.Models;
 using KronoGeo_Api.Models.Infrastructure.Http;
 using KronoGeo_Api.Models.Model.DTO;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Maui.Devices.Sensors;
 using Org.BouncyCastle.Security.Certificates;
 using System.Globalization;
@@ -51,7 +52,8 @@ namespace KronoGeo_Api.Applications.MediatR.Queries.Gps
                          TotalTime = request.LocalisationGroup.RouteTelemetry.TotalTime,
                          TotalTimePaused = request.LocalisationGroup.RouteTelemetry.TotalTimePaused,
                          TotalLocalisations = request.LocalisationGroup.RouteTelemetry.TotalLocalisations
-                    }
+                    },
+                Meteo = request.LocalisationGroup.Meteo?.ToMeteo()
             };
 
             if (request.LocalisationGroup.Localisations is not null ) 
@@ -98,7 +100,6 @@ namespace KronoGeo_Api.Applications.MediatR.Queries.Gps
                 }
             }
             _unitOfWork.Repository<LocalisationGroup>().Add(localisationGroup);
-
             if ( _unitOfWork.SaveChanges() > 0 )
             {
                 // -- déplace les images dans le bon répertoire 
@@ -149,6 +150,7 @@ namespace KronoGeo_Api.Applications.MediatR.Queries.Gps
 
                     };
             }
+    
             
             return new ResponseApiLocalisations() { 
                 ApiStatus = EnumApiStatus.Problem,

@@ -127,7 +127,29 @@ namespace KronoGeo_Maui.Applications.Services
                         }
 
                     }
-                    ).ToList()
+                    ).ToList(),
+                    Meteo = localisations.Meteo is null ? null : new MeteoDTO()
+                    {
+                        TimeOffset = localisations.Meteo.TimeOffset,
+                        Temperature_2m = localisations.Meteo.Temperature_2m,
+                        Relative_humidity_2m = localisations.Meteo.Relative_humidity_2m,
+                        Dew_point_2m = localisations.Meteo.Dew_point_2m,
+                        Apparent_temperature = localisations.Meteo.Apparent_temperature,
+                        Wind_speed_10m = localisations.Meteo.Wind_speed_10m,
+                        Precipitation = localisations.Meteo.Precipitation,
+                        Surface_pressure = localisations.Meteo.Surface_pressure,
+                        Weather_code = localisations.Meteo.Weather_code,
+                        MeteoUnit = new MeteoUnitDTO()
+                        {
+                            Temperature_2m = localisations.Meteo.MeteoUnit.Temperature_2m,
+                            Relative_humidity_2m = localisations.Meteo.MeteoUnit.Relative_humidity_2m,
+                            Dew_point_2m = localisations.Meteo.MeteoUnit.Dew_point_2m,
+                            Apparent_temperature = localisations.Meteo.MeteoUnit.Apparent_temperature,
+                            Wind_speed_10m = localisations.Meteo.MeteoUnit.Wind_speed_10m,
+                            Precipitation = localisations.Meteo.MeteoUnit.Precipitation,
+                            Surface_pressure = localisations.Meteo.MeteoUnit.Surface_pressure
+                        }   
+                    }
                 };
                 //var retour = await _serviceHttpKronoGeo.SaveGroupLocalisationsAsync(dTO, token);
                 var retour = await _serviceHttpKronoGeo.SaveGroupLocalisationsAsync(dTO);

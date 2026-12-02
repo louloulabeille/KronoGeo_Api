@@ -12,6 +12,6 @@ namespace KronoGeo_Api.Models.Model.DTO
         public List<LocalisationDTO>? Localisations { get; set; }
         public required string ApplicationUserId { get; set; }
         public RouteTelemetryDTO? RouteTelemetry { get; set; }
-
+        public MeteoDTO? Meteo { get; set; }
     }
 }
