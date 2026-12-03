@@ -10,11 +10,6 @@
 
 ﻿<script type="module" src="@Assets["Pages/Map.razor.js"]"></script>
 
-@if (IsLoading)
-{
-    <Loader>Le chargement peut être un peu long.</Loader>
-}
-
 <div class="container" style="@IsLoading? 'display: none;' : 'display: block;'">
     <div class="row justify-content-center">
         <div class="col-lg-4 ">
@@ -48,11 +43,12 @@
                                 </h2>
                                 <div id="@collapseId" class="accordion-collapse collapse" aria-labelledby="@headingId" data-bs-parent="#accordionGroupLocation">
                                     <div class="accordion-body">
-                                        <div class="btn-group">
+                                        <div class="btn-group" role="group" aria-label="Affichage météo">
                                             @if (item.Meteo is not null)
                                             {
                                                 <button type="button" class="btn btn-outline-secondary" @onclick="LoadMeteoView">
                                                     <i style="width:16px; height:16px" class="@MeteoIcon"></i>
+                                                    <!--<i style="width:16px; height:16px" class="bi bi-cloud-sun-fill"/>-->
                                                 </button>
                                             }
                                         </div>
