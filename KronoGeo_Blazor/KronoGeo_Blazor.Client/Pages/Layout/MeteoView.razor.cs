@@ -1,4 +1,6 @@
-﻿using KronoGeo_Api.Models;
+﻿using KronoGeo_Api.Infrastructure.Extends.Enums;
+using KronoGeo_Api.Models;
+using KronoGeo_Api.Models.Infrastructure.Http.ApiExterne.Model.Api.Meteo;
 using Microsoft.AspNetCore.Components;
 
 namespace KronoGeo_Blazor.Client.Pages.Layout
@@ -42,10 +44,14 @@ namespace KronoGeo_Blazor.Client.Pages.Layout
                 Wind_speed_10m = $"{Meteo.Wind_speed_10m} {Meteo.MeteoUnit.Wind_speed_10m}";
                 Precipitation = $"{Meteo.Precipitation} {Meteo.MeteoUnit.Precipitation}";
                 Surface_pressure = $"{Meteo.Surface_pressure} {Meteo.MeteoUnit.Surface_pressure}";
-                Weather_code = Meteo.Weather_code?.ToString() ?? string.Empty;
+                if (Meteo.Weather_code is not null)
+                {
+                    var desciption = Enum.GetDescription(Meteo.Weather_code.Value);
+                    Weather_code = desciption ?? string.Empty;
+                }
+                //Weather_code = Enumerations.GetEnumDescription(Meteo.Weather_code);
             }
         }
         #endregion
-    
     }
 }
