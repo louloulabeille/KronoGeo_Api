@@ -25,6 +25,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Options;
+using Microsoft.JSInterop;
 using NetTopologySuite.Geometries;
 using SkiaSharp;
 using Svg.Skia;
@@ -61,6 +62,8 @@ namespace KronoGeo_Blazor.Client.Pages.Layout
         private ToastsService? _toastService { get; set; } = default;
         [Inject]
         private NavigationManager? _navigationManager { get; set; } = default;
+        [Inject]
+        private IJSRuntime? _iJSRuntime { get; set; } = default;
         #endregion
 
         #region public properties
@@ -152,7 +155,7 @@ namespace KronoGeo_Blazor.Client.Pages.Layout
             base.OnInitialized();
         }
 
-        protected override Task OnAfterRenderAsync(bool firstRender)
+        protected override async Task OnAfterRenderAsync(bool firstRender)
         {
             if( firstRender )
             {
@@ -162,7 +165,12 @@ namespace KronoGeo_Blazor.Client.Pages.Layout
                     InitMap(MapControl.Map);
             }
 
-            return base.OnAfterRenderAsync(firstRender);
+            if(_iJSRuntime is not null)
+            {
+                await _iJSRuntime.InvokeVoidAsync("initTooltips");
+            }
+
+            await  base.OnAfterRenderAsync(firstRender);
         }
         #endregion
 

@@ -46,7 +46,11 @@
                                         <div class="btn-group" role="group" aria-label="Affichage météo">
                                             @if (item.Meteo is not null)
                                             {
-                                                <button type="button" class="btn btn-outline-secondary" @onclick="LoadMeteoView">
+                                                <button type="button" class="btn btn-outline-secondary"
+                                                    data-bs-toggle="tooltip"
+                                                    data-bs-placement="top"
+                                                    data-bs-title="Affiche la météo ou les données du tracé."
+                                                    @onclick="LoadMeteoView">
                                                     <i style="width:16px; height:16px" class="@MeteoIcon"></i>
                                                     <!--<i style="width:16px; height:16px" class="bi bi-cloud-sun-fill"/>-->
                                                 </button>
@@ -61,10 +65,16 @@
                                             <RouteTelemetryView Telemetry="@item.RouteTelemetry"></RouteTelemetryView>
                                         }
                                         <div class="btn-group" role="group" aria-label="Fonctions Localisation group">
-                                            <button @onclick="() => EditLocalisation(item)" type="button" class="btn btn-outline-secondary">
+                                            <button @onclick="() => EditLocalisation(item)" type="button" class="btn btn-outline-secondary"
+                                                data-bs-toggle="tooltip"
+                                                data-bs-placement="top"
+                                                data-bs-title="Edition et affichage des localisations.">
                                                 <i style="width:16px; height:16px" class="bi bi-pencil"></i>
                                             </button>
-                                            <button @onclick="() => DeleteLocalisation(item)" type="button" class="btn btn-outline-secondary">
+                                            <button @onclick="() => DeleteLocalisation(item)" type="button" class="btn btn-outline-secondary"
+                                                    data-bs-toggle="tooltip"
+                                                    data-bs-placement="top"
+                                                    data-bs-title="Supprime le tracé.">
                                                 <i style="width:16px; height:16px" class="bi bi-trash"></i>
                                             </button>
                                         </div>

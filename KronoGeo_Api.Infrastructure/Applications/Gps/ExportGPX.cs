@@ -42,7 +42,7 @@ namespace KronoGeo_Api.Infrastructure.Applications.Gps
         /// </summary>
         /// <param name="group"></param>
         /// <param name="path">Chemin du dossier de sortie</param>
-        public void ExportGpxFile(LocalisationGroup group, string path)
+        public static void ExportGpxFile(LocalisationGroup group, string path)
         {
             var gpxFile = CreateExportFileGpx(group);
 
