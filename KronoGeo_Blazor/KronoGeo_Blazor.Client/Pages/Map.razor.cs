@@ -119,6 +119,16 @@ namespace KronoGeo_Blazor.Client.Pages
             }
             base.OnAfterRender(firstRender);
         }
+
+        protected override async Task OnAfterRenderAsync(bool firstRender)
+        {   
+            if (_iJSRuntime is not null) 
+            {
+                await _iJSRuntime.InvokeVoidAsync("initTooltips");
+            }
+
+            await base.OnAfterRenderAsync(firstRender);
+        }
         #endregion
 
         #region public method event
@@ -356,7 +366,8 @@ namespace KronoGeo_Blazor.Client.Pages
                             TotalLocalisations = SelectedGroup.RouteTelemetry.TotalLocalisations,
                             TotalTime = SelectedGroup.RouteTelemetry.TotalTime,
                             TotalTimePaused = SelectedGroup.RouteTelemetry.TotalTimePaused
-                        }
+                        },
+                    Meteo = SelectedGroup.Meteo is null ? null : SelectedGroup.Meteo.ToMeteoDTO()
                 };
 
                 var result = await _serviceHttp.UpdateLocalisationGroupAsync(localisationGroup);

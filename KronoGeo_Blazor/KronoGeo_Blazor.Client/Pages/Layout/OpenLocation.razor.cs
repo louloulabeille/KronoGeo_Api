@@ -2,6 +2,7 @@
 using KronoGeo_Api.Models;
 using KronoGeo_Blazor.Client.Infrastructure.Service;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 
 namespace KronoGeo_Blazor.Client.Pages.Layout
 {
@@ -23,6 +24,8 @@ namespace KronoGeo_Blazor.Client.Pages.Layout
         private ToastsService? _toastsService { get; set; } = default;
         [Inject]
         private NavigationManager? _navigationManager { get; set; } = default;
+        [Inject]
+        private IJSRuntime? _iJSRuntime { get; set; } = default;
         #endregion
 
         #region protected properties view
@@ -56,6 +59,15 @@ namespace KronoGeo_Blazor.Client.Pages.Layout
             }   
             base.OnAfterRender(firstRender);
         }
+
+        protected override async Task OnAfterRenderAsync(bool firstRender)
+        {
+            if(_iJSRuntime is not null)
+            {
+                await _iJSRuntime.InvokeVoidAsync("initTooltips");
+            }
+            await base.OnAfterRenderAsync(firstRender);
+        }
         #endregion
 
         #region protected method
@@ -64,7 +76,15 @@ namespace KronoGeo_Blazor.Client.Pages.Layout
         /// par un eventcallback OnCancelEdit
         /// </summary>
         /// <returns></returns>
-        protected async Task CancelEditAsync() => await OnCancelEdit.InvokeAsync();
+        protected async Task CancelEditAsync()
+        {
+            if ( _iJSRuntime is not null )
+            {
+                await _iJSRuntime.InvokeVoidAsync("disposeTooltips");
+            } 
+            
+            await OnCancelEdit.InvokeAsync();
+        }
         
         /// <summary>
         /// method qui enregistre les modifications

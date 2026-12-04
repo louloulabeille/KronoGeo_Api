@@ -59,7 +59,10 @@
                                 <tr>
                                     <td scope="row" colspan="2">
                                         <div class="btn-group" role="group" aria-label="Basic mixed styles example">
-                                            <button @onclick="EditDescription" class="btn btn-outline-secondary">
+                                            <button @onclick="EditDescription" class="btn btn-outline-secondary"
+                                                data-bs-toggle="tooltip"
+                                                data-bs-placement="top"
+                                                data-bs-title="Modifier la description.">
                                             @if (IsDescription)
                                             {
                                                 <i style="width:16px; height:16px" class="bi bi-floppy"></i>
@@ -69,7 +72,10 @@
                                                 <i style="width:16px; height:16px" class="bi bi-pencil"></i>
                                             }
                                             </button>
-                                            <button class="btn btn-outline-secondary" @onclick="DeletePhoto">
+                                            <button class="btn btn-outline-secondary" @onclick="DeletePhoto"
+                                                data-bs-toggle="tooltip"
+                                                data-bs-placement="top"
+                                                data-bs-title="Supprimer la photo.">
                                                 <i style="width:16px; height:16px" class="bi bi-trash"></i>
                                             </button>
                                         </div>
@@ -88,7 +94,8 @@
             <div class="card" style="width:310px; top:@($"{(MouseY + 40).ToString("0", CultureInfo.InvariantCulture)}px");
                 left:@($"{(MouseX - 150).ToString("0", CultureInfo.InvariantCulture)}px"); z-index: 9999; pointer-events: auto;position : absolute;">
                 <button type="button" class="btn-close" aria-label="Close" @onclick="HandlerCloseCard"
-                        style="pointer-events: auto;">
+                    style="pointer-events: auto;" data-bs-toggle="tooltip" data-bs-placement="top"
+                        data-bs-title="Fermer la carte.">
                 </button>
                 <div class="card-body">
                     <div id="carouselControls" class="carousel slide" data-bs-ride="carousel">

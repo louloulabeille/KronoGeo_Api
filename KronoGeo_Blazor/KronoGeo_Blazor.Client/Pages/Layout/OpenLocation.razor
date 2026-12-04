@@ -19,10 +19,16 @@ else
             </div>
             <div class="btn-group mt-1" role="group" aria-label="Fonctions Localisation group">
                 <button type="submit" class="btn btn-outline-secondary">
-                    <i style="width:16px; height:16px" class="bi bi-floppy"></i>
+                    <i style="width:16px; height:16px" class="bi bi-floppy"
+                       data-bs-toggle="tooltip"
+                       data-bs-placement="top"
+                       data-bs-title="Modifie "></i>
                 </button>
                 <button @onclick="CancelEditAsync" type="button" class="btn btn-outline-secondary">
-                    <i style="width:16px; height:16px" class="bi bi-x-square"></i>
+                    <i style="width:16px; height:16px" class="bi bi-x-square"
+                       data-bs-toggle="tooltip"
+                       data-bs-placement="top"
+                       data-bs-title="Annuler les modifications et ferme la fenêtre."></i>
                 </button>
             </div>
         </EditForm>
