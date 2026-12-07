@@ -99,7 +99,7 @@ if (app.Environment.IsStaging() || app.Environment.IsDevelopment()) // - pas en 
 }
 
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-app.UseHttpsRedirection();
+//app.UseHttpsRedirection(); // -- désactiver en prod alwaysdata le fait tout seul.
 
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
