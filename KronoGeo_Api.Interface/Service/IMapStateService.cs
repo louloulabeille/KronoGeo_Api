@@ -9,11 +9,12 @@ namespace KronoGeo_Api.Interface.Service
     {
         #region public properties
         public IEnumerable<Localisation>? CurrentLocalisations { get; set; }
-        public event Action? OnOpenRequested;
+        //public event Action? <OnOpenRequested>;
+        public event Func<Task>? OnOpenRequested;
         #endregion
 
         #region public methods
-        public void OpenMapwithLocalisations(IEnumerable<Localisation>? localisations);
+        public Task OpenMapwithLocalisations(IEnumerable<Localisation>? localisations);
         #endregion 
 
     }

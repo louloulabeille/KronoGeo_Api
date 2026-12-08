@@ -255,8 +255,11 @@ namespace KronoGeo_Blazor.Client.Pages.Layout
         /// <summary>
         /// ferme la card image
         /// </summary>
-        protected void HandlerCloseCard()
+        protected async Task HandlerCloseCard()
         {
+            if(_iJSRuntime is not null)
+                await _iJSRuntime.InvokeVoidAsync("disposeTooltips");
+
             // -- card 
             MouseX = 0;
             MouseY = 0;
@@ -376,8 +379,8 @@ namespace KronoGeo_Blazor.Client.Pages.Layout
                             MapStateService.CurrentLocalisations = list;
                         }
 
-                        HandlerCloseCard();
-                        HandleOpenRequested();
+                        await HandlerCloseCard();
+                        await HandleOpenRequested();
 
                         StateHasChanged();
                     }
@@ -498,27 +501,42 @@ namespace KronoGeo_Blazor.Client.Pages.Layout
         /// <summary>
         /// method qui est appelé lors de la transmission des localisations
         /// </summary>
-        private void HandleOpenRequested()
+        private async Task HandleOpenRequested()
         {
-            if( MapStateService?.CurrentLocalisations is not null && MapStateService?.CurrentLocalisations?.Count() > 1)
-            { // -- affichage des localisations
-                InitMap();
-                HandlerCloseCard();
-                ChargingTraceAndPoint(MapStateService.CurrentLocalisations);
-                StateHasChanged();
+            // -- gestion des Exception à cause du async void
+            // -- au niveau de la méthode OpenMapwithLocalisations qui est appelé par le service MapStateService
+            // -- le passé en Func<Task> si le temps
+            try
+            {
+                await InvokeAsync(async () =>
+                {
+                    if (MapStateService?.CurrentLocalisations is not null && MapStateService?.CurrentLocalisations?.Count() > 1)
+                    { // -- affichage des localisations
+                        InitMap();
+                        await HandlerCloseCard();
+                        ChargingTraceAndPoint(MapStateService.CurrentLocalisations);
+                        StateHasChanged();
+                    }
+                    else if (MapStateService?.CurrentLocalisations is not null && MapStateService?.CurrentLocalisations?.Count() == 1)
+                    { // -- affichage pour un point
+                        InitMap();
+                        await HandlerCloseCard();
+                        ZoomTo(MapStateService?.CurrentLocalisations?.First(), 18);
+                        StateHasChanged();
+                    }
+                    else
+                    {   // -- initialise tout
+                        InitMap();
+                        await HandlerCloseCard();
+                        StateHasChanged();
+                    }
+                });
             }
-            else if( MapStateService?.CurrentLocalisations is not null && MapStateService?.CurrentLocalisations?.Count() == 1)
-            { // -- affichage pour un point
-                InitMap();
-                HandlerCloseCard();
-                ZoomTo(MapStateService?.CurrentLocalisations?.First(), 18);
-                StateHasChanged();
-            }
-            else
-            {   // -- initialise tout
-                InitMap();
-                HandlerCloseCard();
-                StateHasChanged();
+            catch(Exception)
+            {
+                // -- affichage d"un message Toasts d'erreur de boostrap fait en javascript
+                if (_toastService is not null)
+                    await _toastService.ErreurAsync($"Erreur lors de l'affichage des localisations sur la map." );
             }
         }
 

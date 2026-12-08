@@ -18,7 +18,8 @@
             <div class="card" style="width:280px; top:@($"{(MouseY + 40).ToString("0", CultureInfo.InvariantCulture)}px");
                 left:@($"{(MouseX - 140).ToString("0", CultureInfo.InvariantCulture)}px"); z-index: 9999; pointer-events: auto;position : absolute;">
                 <button type="button" class="btn-close" aria-label="Close" @onclick="HandlerCloseCard" 
-                    style="pointer-events: auto;"></button>
+                        data-bs-toggle="tooltip" data-bs-placement="top"
+                        data-bs-title="Fermer la carte." style="pointer-events: auto;"></button>
                 <img src="@UrlImg" class="card-img-top" alt="...">
                 <div class="card-body">
                     <p class="card-text">
