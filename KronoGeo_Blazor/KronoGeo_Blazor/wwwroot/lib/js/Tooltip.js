@@ -34,3 +34,11 @@ window.disposeTooltips = (selector) => {
 
     return Promise.all(attente);
 };
+
+// -- fermeture du menu de navigation sur mobile
+function toggleNavMenu() {
+    const toggler = document.querySelector('.navbar-toggler');
+    if (toggler instanceof HTMLElement) {
+        toggler.click();
+    }
+}

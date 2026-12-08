@@ -6,46 +6,46 @@
 
 <input type="checkbox" title="Navigation menu" class="navbar-toggler" />
 
-    <div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-        <nav class="nav flex-column">
+<div class="nav-scrollable" onclick="toggleNavMenu">  
+    <nav class="nav flex-column">
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> kronogeo
+            </NavLink>
+        </div>
+    <AuthorizeView>
+        <NotAuthorized>
             <div class="nav-item px-3">
-                <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                    <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> kronogeo
+                <NavLink class="nav-link" href="Account/authenticate">
+                    <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Authentification
                 </NavLink>
             </div>
-        <AuthorizeView>
-            <NotAuthorized>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="Account/authenticate">
-                        <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Authentification
-                    </NavLink>
-                </div>
-            </NotAuthorized>
+        </NotAuthorized>
+        <Authorized>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="Map">
+                    <span class="bi bi-map-fill bi-flex" aria-hidden="true"></span> Map
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="Account/profile">
+                    <span class="bi bi-person-fill-gear bi-flex" aria-hidden="true"></span> Compte
+                </NavLink>
+            </div>
+        <AuthorizeView Context="authContextManage" Roles="Admin,Manager">
             <Authorized>
                 <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="Map">
-                        <span class="bi bi-map-fill bi-flex" aria-hidden="true"></span> Map
+                        <NavLink class="nav-link" href="account/gestionAccount">
+                            <span class="bi bi-building-fill-gear bi-flex" aria-hidden="true"></span> Gestion des comptes
                     </NavLink>
                 </div>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="Account/profile">
-                        <span class="bi bi-person-fill-gear bi-flex" aria-hidden="true"></span> Compte
-                    </NavLink>
-                </div>
-            <AuthorizeView Context="authContextManage" Roles="Admin,Manager">
-                <Authorized>
-                    <div class="nav-item px-3">
-                            <NavLink class="nav-link" href="account/gestionAccount">
-                                <span class="bi bi-building-fill-gear bi-flex" aria-hidden="true"></span> Gestion des comptes
-                        </NavLink>
-                    </div>
-                </Authorized>
-            </AuthorizeView>
             </Authorized>
         </AuthorizeView>
+        </Authorized>
+    </AuthorizeView>
         
-        </nav>
-    </div>
+    </nav>
+</div>
 
 
 
