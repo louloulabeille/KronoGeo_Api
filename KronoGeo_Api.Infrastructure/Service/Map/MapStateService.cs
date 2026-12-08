@@ -2,6 +2,7 @@
 using KronoGeo_Api.Models;
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace KronoGeo_Api.Infrastructure.Service.Map
@@ -13,17 +14,19 @@ namespace KronoGeo_Api.Infrastructure.Service.Map
     {
         public IEnumerable<Localisation>? CurrentLocalisations { get; set; }
 
-        public event Action? OnOpenRequested;
+        //public event Action? OnOpenRequested;
+        public event Func<Task>? OnOpenRequested;
 
         /// <summary>
         /// methode pour charger les localisations au niveau de la map
         /// et lance les intructions de event
         /// </summary>
         /// <param name="localisations"></param>
-        public void OpenMapwithLocalisations(IEnumerable<Localisation>? localisations)
+        public async Task OpenMapwithLocalisations(IEnumerable<Localisation>? localisations)
         {
             CurrentLocalisations = localisations;
-            OnOpenRequested?.Invoke();
+            if(OnOpenRequested is not null)
+                await OnOpenRequested.Invoke();
         }
 
         /// <summary>

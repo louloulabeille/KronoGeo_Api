@@ -140,7 +140,8 @@ namespace KronoGeo_Blazor.Client.Pages
         {
             PageActuel = 1;
             _filterLocalisationGroup = _localisationGroup?.Where(w => w.Name.Contains(Search, StringComparison.OrdinalIgnoreCase)).ToList();
-            _mapState?.OpenMapwithLocalisations(null);
+            if (_mapState is not null)
+                await _mapState.OpenMapwithLocalisations(null);
 
             if (_iJSRuntime is not null)
                 await _iJSRuntime.InvokeVoidAsync("fermerAccordeon", "accordionGroupLocation");
@@ -151,28 +152,29 @@ namespace KronoGeo_Blazor.Client.Pages
 
         #region protected method
 
-        protected void PreviousPage()
+        protected async Task PreviousPage()
         {
             if (PageActuel > 1)
             {
                 PageActuel--;
-                ChangePage(PageActuel);
+                await ChangePage(PageActuel);
             }
         }
 
-        protected void NextPage()
+        protected async Task NextPage()
         {
             if (PageActuel < TotalPages)
             {
                 PageActuel++;
-                ChangePage(PageActuel);
+                await ChangePage(PageActuel);
             }
         }
 
-        protected void ChangePage(int page)
+        protected async Task ChangePage(int page)
         {
             if (DataOnView is null || _localisationGroup is null ) return;
-            _mapState?.OpenMapwithLocalisations(null); // -- initialise la Map
+            if (_mapState is not null)
+                await _mapState.OpenMapwithLocalisations(null); // -- initialise la Map
             PageActuel = page;
             StateHasChanged();
         }
