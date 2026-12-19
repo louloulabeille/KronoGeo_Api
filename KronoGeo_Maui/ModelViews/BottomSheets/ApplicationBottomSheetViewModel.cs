@@ -23,7 +23,7 @@ namespace KronoGeo_Maui.ModelViews.BottomSheets
     {
         #region public event handler
         /// <summary>
-        /// Event qui met a jour quand une photo est supprimer
+        /// Event qui met a jour quand une photo est le supprime
         /// </summary>
         public EventHandler<PhotoEventArgs>? DeletePhoto { get;set; }
         #endregion
@@ -69,6 +69,8 @@ namespace KronoGeo_Maui.ModelViews.BottomSheets
         /// </summary>
         [ObservableProperty]
         public partial string SearchText { get; set; } = string.Empty;
+        [ObservableProperty]
+        public partial Meteo? Meteo { get; set; }
         #endregion
 
         #region public constructeur
@@ -85,6 +87,7 @@ namespace KronoGeo_Maui.ModelViews.BottomSheets
             _camera = camera;
             _dbMaui = dbMaui;
             _serviceSaveLocalisation = serviceSaveLocalisation;
+            Meteo = default;
             //MesPhotos = _camera.
 
             // -- chargement la date de début de la route
@@ -191,6 +194,15 @@ namespace KronoGeo_Maui.ModelViews.BottomSheets
            // System.Diagnostics.Debug.WriteLine($"Pages: {MesPages?.Count} / {string.Join(",", MesPages!.Select(p => p.GetType().Name))}");
             if (isListGroupTrace)
                 await InitListeGroupTraceAsync();
+        }
+
+        /// <summary>
+        /// Method qui passe les données météo au BottomSheets
+        /// </summary>
+        /// <param name="meteo"></param>
+        public void GetMeteo(Meteo meteo)
+        {
+            Meteo = meteo;
         }
         #endregion
 

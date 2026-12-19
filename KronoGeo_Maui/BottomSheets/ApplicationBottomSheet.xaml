@@ -159,6 +159,18 @@
 
                 </Border>
 
+                <Border Grid.Row="0" StrokeThickness="1"  BackgroundColor="#F9EDE1"
+                    StrokeShape="RoundRectangle 10,10,10,10" Stroke="#51638B">
+                    <Label Text="Météo" HorizontalOptions="Center" FontAttributes="Bold"
+                        VerticalOptions="Center" FontSize="30" TextColor="#51638B"></Label>
+                </Border>
+                <Border Grid.Row="1" StrokeThickness="1" BackgroundColor="#F9EDE1"
+                StrokeShape="RoundRectangle 10,10,10,10" Stroke="#51638B">
+                    <VerticalStackLayout>
+                        
+                    </VerticalStackLayout>
+                </Border>
+
             </Grid>
         </DataTemplate>
 
