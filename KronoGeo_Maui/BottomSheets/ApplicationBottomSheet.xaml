@@ -119,6 +119,9 @@
                 <Border Grid.Row="1" StrokeThickness="1" BackgroundColor="#F9EDE1"
                 StrokeShape="RoundRectangle 10,10,10,10" Stroke="#51638B">
                     <VerticalStackLayout >
+                        <HorizontalStackLayout>
+                            <Label HorizontalOptions="Center" Text="------Télémétrie-------" FontSize="16" TextColor="#51638B"/>
+                        </HorizontalStackLayout>
                         <HorizontalStackLayout  Padding="3" VerticalOptions="Center">
                             <Label HorizontalOptions="Start" Text="Date début : " FontSize="16" TextColor="#51638B"/>
                             <Label HorizontalOptions="End"
@@ -155,7 +158,9 @@
                             <Label HorizontalOptions="End"
                             Text="{Binding Source={x:Reference ApplicationBottom}, Path=BindingContext.TotalTime}" FontSize="16" TextColor="#51638B"/>
                         </HorizontalStackLayout>
-
+                        <HorizontalStackLayout>
+                            <Label HorizontalOptions="Center" Text="------Météo-------" FontSize="16" TextColor="#51638B"/>
+                        </HorizontalStackLayout>
                         <HorizontalStackLayout  Padding="3" VerticalOptions="Center">
                             <Label HorizontalOptions="Start" Text="Température à 2m du sol : " FontSize="16" TextColor="#51638B"/>
                             <Label HorizontalOptions="End"

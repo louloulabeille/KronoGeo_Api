@@ -253,6 +253,8 @@ namespace KronoGeo_Maui.ModelViews
 
                         // -- mise à jour de la météo
                         await GetMeteoAsync();
+                        if ( _meteo is not null)
+                            SheetViewModel.GetMeteo(_meteo);
 
                         // -- supprimer en mémoire les photos
                         SheetViewModel.ClearAllPhotos();
