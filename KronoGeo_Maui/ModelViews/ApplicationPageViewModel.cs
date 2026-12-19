@@ -253,6 +253,8 @@ namespace KronoGeo_Maui.ModelViews
 
                         // -- mise à jour de la météo
                         await GetMeteoAsync();
+                        if ( _meteo is not null)
+                            SheetViewModel.GetMeteo(_meteo);
 
                         // -- supprimer en mémoire les photos
                         SheetViewModel.ClearAllPhotos();
@@ -997,6 +999,15 @@ namespace KronoGeo_Maui.ModelViews
                 {
                     await _dbSqlite.SaveAsync(result); // -- sauvegarde de la météo dans la base de données locale)
                     await GetMeteoAsync();
+                    if (_meteo is not null)
+                    {
+                        // -- faire le traitement dans le thread principal pour éviter les erreurs de cross thread
+                        // -- passage de la méto dans le BottomSheet pour l'affichage
+                        MainThread.BeginInvokeOnMainThread(() =>
+                        {
+                            SheetViewModel.GetMeteo(_meteo);
+                        });
+                    }
                 }
             }
                 

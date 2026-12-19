@@ -112,13 +112,16 @@
                 </Grid.RowDefinitions>
                 <Border Grid.Row="0" StrokeThickness="1"  BackgroundColor="#F9EDE1"
                 StrokeShape="RoundRectangle 10,10,10,10" Stroke="#51638B">
-                    <Label Text="Télémétrie" HorizontalOptions="Center" FontAttributes="Bold"
+                    <Label Text="Informations" HorizontalOptions="Center" FontAttributes="Bold"
                     VerticalOptions="Center" FontSize="30" TextColor="#51638B"></Label>
                 </Border>
 
                 <Border Grid.Row="1" StrokeThickness="1" BackgroundColor="#F9EDE1"
                 StrokeShape="RoundRectangle 10,10,10,10" Stroke="#51638B">
                     <VerticalStackLayout >
+                        <HorizontalStackLayout>
+                            <Label HorizontalOptions="Center" Text="------Télémétrie-------" FontSize="16" TextColor="#51638B"/>
+                        </HorizontalStackLayout>
                         <HorizontalStackLayout  Padding="3" VerticalOptions="Center">
                             <Label HorizontalOptions="Start" Text="Date début : " FontSize="16" TextColor="#51638B"/>
                             <Label HorizontalOptions="End"
@@ -155,10 +158,55 @@
                             <Label HorizontalOptions="End"
                             Text="{Binding Source={x:Reference ApplicationBottom}, Path=BindingContext.TotalTime}" FontSize="16" TextColor="#51638B"/>
                         </HorizontalStackLayout>
+                        <HorizontalStackLayout>
+                            <Label HorizontalOptions="Center" Text="------Météo-------" FontSize="16" TextColor="#51638B"/>
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout  Padding="3" VerticalOptions="Center">
+                            <Label HorizontalOptions="Start" Text="Température à 2m du sol : " FontSize="16" TextColor="#51638B"/>
+                            <Label HorizontalOptions="End"
+                                Text="{Binding Source={x:Reference ApplicationBottom}, Path=BindingContext.Meteo.Temperature_2m}" 
+                            FontSize="16" TextColor="#51638B"/>
+                        </HorizontalStackLayout>
+
+                        <HorizontalStackLayout  Padding="3" VerticalOptions="Center">
+                            <Label HorizontalOptions="Start" Text="Taux d'humidité : " FontSize="16" TextColor="#51638B"/>
+                            <Label HorizontalOptions="End"
+                            Text="{Binding Source={x:Reference ApplicationBottom}, Path=BindingContext.Meteo.Relative_humidity_2m}" 
+                            FontSize="16" TextColor="#51638B"/>
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout  Padding="3" VerticalOptions="Center">
+                            <Label HorizontalOptions="Start" Text="Température du point de rosée : " FontSize="16" TextColor="#51638B"/>
+                            <Label HorizontalOptions="End"
+                            Text="{Binding Source={x:Reference ApplicationBottom}, Path=BindingContext.Meteo.Dew_point_2m}" 
+                            FontSize="16" TextColor="#51638B"/>
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout  Padding="3" VerticalOptions="Center">
+                            <Label HorizontalOptions="Start" Text="Température ressentie : " FontSize="16" TextColor="#51638B"/>
+                            <Label HorizontalOptions="End"
+                            Text="{Binding Source={x:Reference ApplicationBottom}, Path=BindingContext.Meteo.Apparent_temperature}" 
+                            FontSize="16" TextColor="#51638B"/>
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout  Padding="3" VerticalOptions="Center">
+                            <Label HorizontalOptions="Start" Text="Vitesse vent à 10m : " FontSize="16" TextColor="#51638B"/>
+                            <Label HorizontalOptions="End"
+                            Text="{Binding Source={x:Reference ApplicationBottom}, Path=BindingContext.Meteo.Wind_speed_10m}" 
+                            FontSize="16" TextColor="#51638B"/>
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout  Padding="3" VerticalOptions="Center">
+                            <Label HorizontalOptions="Start" Text="Précipitation : " FontSize="16" TextColor="#51638B"/>
+                            <Label HorizontalOptions="End"
+                            Text="{Binding Source={x:Reference ApplicationBottom}, Path=BindingContext.Meteo.Precipitation}" 
+                            FontSize="16" TextColor="#51638B"/>
+                        </HorizontalStackLayout>
+                        <HorizontalStackLayout  Padding="3" VerticalOptions="Center">
+                            <Label HorizontalOptions="Start" Text="Pression atmosphérique : " FontSize="16" TextColor="#51638B"/>
+                            <Label HorizontalOptions="End"
+                            Text="{Binding Source={x:Reference ApplicationBottom}, Path=BindingContext.Meteo.Surface_pressure}" 
+                            FontSize="16" TextColor="#51638B"/>
+                        </HorizontalStackLayout>
                     </VerticalStackLayout>
 
                 </Border>
-
             </Grid>
         </DataTemplate>
 
